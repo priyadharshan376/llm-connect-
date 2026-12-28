@@ -1,0 +1,68 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger verified architecture and invoice GST ticket flow</title>
+  <desc id="desc">Architecture overview showing browser UI, Express server and routes, business logic, JSON storage, and the diverging order pricing and invoice calculation paths.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#52647a"/></marker>
+    <marker id="redArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c2413b"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#18283c}.title{font-size:27px;font-weight:700}.subtitle{font-size:14px;fill:#53657a}.lane{font-size:14px;font-weight:700;letter-spacing:1px;fill:#52647a}.box{fill:#fff;stroke:#9aabbd;stroke-width:1.5;rx:12}.ticket{fill:#fff8e8;stroke:#d18a19;stroke-width:2.5;rx:12}.db{fill:#f1f6fb;stroke:#70869e;stroke-width:1.5}.head{font-size:16px;font-weight:700}.body{font-size:13px;fill:#40536a}.small{font-size:12px;fill:#52647a}.arrow{fill:none;stroke:#52647a;stroke-width:2;marker-end:url(#arrow)}.red{fill:none;stroke:#c2413b;stroke-width:2.5;marker-end:url(#redArrow)}.ticketText{fill:#7c4a00}.divider{stroke:#d9e1e8;stroke-width:1;stroke-dasharray:5 6}
+    </style>
+  </defs>
+  <rect width="1400" height="900" fill="#f7f9fc"/>
+  <text x="48" y="48" class="title">ShopLedger · verified architecture</text>
+  <text x="48" y="74" class="subtitle">Ticket 1 focus: Order Ledger vs accountant invoice GST calculations · amber modules are ticket-critical</text>
+  <text x="48" y="118" class="lane">BROWSER</text>
+  <text x="335" y="118" class="lane">EXPRESS APP</text>
+  <text x="640" y="118" class="lane">BUSINESS LOGIC</text>
+  <text x="1110" y="118" class="lane">PERSISTENCE</text>
+  <line x1="300" y1="105" x2="300" y2="835" class="divider"/><line x1="610" y1="105" x2="610" y2="835" class="divider"/><line x1="1080" y1="105" x2="1080" y2="835" class="divider"/>
+
+  <rect x="48" y="150" width="220" height="105" class="box"/>
+  <text x="66" y="179" class="head">public/</text><text x="66" y="203" class="body">index.html · app.js · style.css</text><text x="66" y="225" class="body">POS, orders, khata, audit UI</text>
+  <rect x="48" y="310" width="220" height="105" class="box"/>
+  <text x="66" y="339" class="head">Invoice link</text><text x="66" y="363" class="body">Opens /orders/:id/invoice</text><text x="66" y="385" class="body">Printable HTML in new tab</text>
+  <rect x="48" y="480" width="220" height="105" class="box"/>
+  <text x="66" y="509" class="head">GST reconciliation view</text><text x="66" y="533" class="body">Reads dashboard + comparison rows</text><text x="66" y="555" class="body">Shows ledger and invoice values</text>
+
+  <rect x="330" y="150" width="245" height="116" class="box"/>
+  <text x="350" y="180" class="head">server.js · Express</text><text x="350" y="204" class="body">Static public/ and JSON body parser</text><text x="350" y="226" class="body">Mounts API route modules</text><text x="350" y="248" class="body">Renders invoice route from stored order</text>
+  <rect x="330" y="322" width="245" height="118" class="box"/>
+  <text x="350" y="351" class="head">routes/orders.js</text><text x="350" y="375" class="body">POST /api/orders: validate &amp; commit</text><text x="350" y="397" class="body">GET order(s), cancel order</text><text x="350" y="419" class="body">GET invoice is handled by server.js</text>
+  <rect x="330" y="498" width="245" height="112" class="box"/>
+  <text x="350" y="528" class="head">routes/reports.js</text><text x="350" y="552" class="body">POST /api/pricing/preview</text><text x="350" y="574" class="body">GET /api/reports/gst-reconciliation</text>
+
+  <rect x="640" y="145" width="400" height="150" class="ticket"/>
+  <text x="662" y="175" class="head ticketText">Order total path · lib/pricing.js + lib/tax.js</text><text x="662" y="201" class="body">subtotal → coupon discount → proportional line discount</text><text x="662" y="224" class="body">tax.getRateForItem(): saved HSN → configured slab</text><text x="662" y="247" class="body">tax on discounted taxable amount; rounded per line</text><text x="662" y="270" class="body">stores subtotal, discount, tax, total on order</text>
+  <rect x="640" y="322" width="400" height="174" class="ticket"/>
+  <text x="662" y="352" class="head ticketText">Invoice path · lib/invoice.js</text><text x="662" y="378" class="body">computeInvoiceFigures(order) recalculates from items</text><text x="662" y="401" class="body">uses it.gstRate when present; otherwise default 18%</text><text x="662" y="424" class="body">tax on undiscounted line amount</text><text x="662" y="447" class="body">percent coupon uses (subtotal + tax), no cap/min check</text><text x="662" y="470" class="body">render() prints figures and may show mismatch banner</text>
+  <rect x="640" y="530" width="400" height="110" class="box"/>
+  <text x="662" y="560" class="head">lib/reports.js</text><text x="662" y="584" class="body">Compares invoice figures with stored order totals</text><text x="662" y="606" class="body">Mismatch when total or tax delta reaches 0.01</text>
+  <rect x="640" y="690" width="400" height="95" class="box"/>
+  <text x="662" y="720" class="head">Supporting logic</text><text x="662" y="744" class="body">inventory.js · orders.js · ledger.js · coupons.js</text><text x="662" y="766" class="body">Stock, order lifecycle, khata, coupon validation</text>
+
+  <path d="M268 202 H322" class="arrow"/><text x="273" y="191" class="small">HTTP</text>
+  <path d="M450 266 V314" class="arrow"/><text x="459" y="292" class="small">POST order</text>
+  <path d="M575 380 H632" class="arrow"/><text x="580" y="369" class="small">calculate</text>
+  <path d="M575 555 H632" class="arrow"/><text x="581" y="544" class="small">reconcile</text>
+  <path d="M268 360 H315 V220 H322" class="arrow"/><text x="275" y="346" class="small">request</text>
+  <path d="M450 266 V314 H600 V408 H632" class="red"/><text x="484" y="306" class="small" style="fill:#a3332d">order record</text>
+  <path d="M268 530 H315 V555 H322" class="arrow"/>
+  <path d="M840 295 V314" class="red"/><text x="850" y="310" class="small" style="fill:#a3332d">separate calculation</text>
+  <path d="M840 496 V522" class="arrow"/>
+
+  <path d="M1048 220 H1098" class="arrow"/><path d="M1048 405 H1098" class="arrow"/><path d="M1048 580 H1098" class="arrow"/>
+  <path d="M1164 150 h150 a14 14 0 0 1 14 14 v56 a14 14 0 0 1-14 14 h-150 a14 14 0 0 1-14-14 v-56 a14 14 0 0 1 14-14z" class="db"/>
+  <text x="1178" y="181" class="head">data/db.json</text><text x="1178" y="204" class="body">products, orders, customers</text><text x="1178" y="226" class="body">settlements, audit log</text>
+  <rect x="1148" y="322" width="238" height="135" class="box"/>
+  <text x="1168" y="352" class="head">lib/store.js</text><text x="1168" y="376" class="body">read() → parsed JSON</text><text x="1168" y="399" class="body">write() → whole JSON file</text><text x="1168" y="422" class="body">appendAudit() in memory</text>
+  <path d="M1267 264 V314" class="arrow"/><path d="M1267 457 V475 H1088 V220 H1098" class="arrow"/>
+  <text x="1160" y="502" class="small">Reads for order lookup, invoice and reports</text>
+  <text x="1160" y="524" class="small">Order POST writes order + inventory + audit</text>
+
+  <rect x="48" y="660" width="520" height="139" class="ticket"/>
+  <text x="68" y="691" class="head ticketText">Verified divergence to investigate</text>
+  <text x="68" y="717" class="body">routes/orders.js stores HSN on each item, but does not store gstRate.</text>
+  <text x="68" y="741" class="body">lib/tax.js already resolves HSN slabs; invoice.js does not call it.</text>
+  <text x="68" y="765" class="body">This is evidence of a likely cause; actual order outputs still need runtime verification.</text>
+  <text x="48" y="850" class="small">Evidence sources: server.js, routes/orders.js, routes/reports.js, lib/{pricing,tax,invoice,reports,store,orders}.js, data/db.json</text>
+</svg>
